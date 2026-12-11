@@ -9,17 +9,16 @@ from email.mime.text import MIMEText
 
 import requests
 import telebot
-from dotenv import load_dotenv
 
 # ==========================================
-# CONFIGURACIÓN (las credenciales viven en el archivo .env, NO en el código)
+# CONFIGURACIÓN: RELLENAR SOLO ESTAS 3 LÍNEAS
+# (Cuando estén rellenas, NO compartir este archivo con nadie)
 # ==========================================
-load_dotenv()
+TELEGRAM_TOKEN = "PEGAR_AQUI_EL_TOKEN_DE_BOTFATHER"
+EMAIL_ORIGEN = "PEGAR_AQUI_EL_CORREO@gmail.com"
+EMAIL_PASSWORD = "PEGAR_AQUI_LAS_16_LETRAS"  # Contraseña de APLICACIÓN de Google, NO la normal
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
-EMAIL_ORIGEN = os.getenv("EMAIL_ORIGEN")
-# Contraseña de aplicación de Google: 16 letras, NO la contraseña normal de Gmail
-EMAIL_PASSWORD = (os.getenv("EMAIL_PASSWORD") or "").replace(" ", "")
+EMAIL_PASSWORD = EMAIL_PASSWORD.replace(" ", "")  # Google la muestra con espacios; se quitan
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 
@@ -31,9 +30,9 @@ DESCUENTO_VIP = 0.15
 DESCUENTO_ESTANDAR = 0.05
 
 faltantes = [n for n, v in [("TELEGRAM_TOKEN", TELEGRAM_TOKEN), ("EMAIL_ORIGEN", EMAIL_ORIGEN),
-                            ("EMAIL_PASSWORD", EMAIL_PASSWORD)] if not v]
+                            ("EMAIL_PASSWORD", EMAIL_PASSWORD)] if not v or "PEGAR_AQUI" in v]
 if faltantes:
-    raise SystemExit(f"Faltan variables en el archivo .env: {', '.join(faltantes)}")
+    raise SystemExit(f"Falta rellenar al inicio del archivo: {', '.join(faltantes)}")
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN, parse_mode="HTML")
 
