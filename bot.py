@@ -279,7 +279,7 @@ def main():
     faltantes = config.validar_configuracion()
     if faltantes:
         print("\n❌ Falta configurar en el archivo .env:", ", ".join(faltantes))
-        print("   Revisa el paso 4 de la guía (README.md).\n")
+        print("   Revisa el paso 7 de la guía PASO_A_PASO.md (y guarda el archivo con Ctrl + S).\n")
         return
 
     app = Application.builder().token(config.TELEGRAM_TOKEN).build()

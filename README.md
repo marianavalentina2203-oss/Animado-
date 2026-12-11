@@ -2,6 +2,8 @@
 
 Proyecto práctico de automatización (FinTech). Es un bot de **Telegram** que registra tus gastos e ingresos, **convierte monedas con una API**, guarda todo en una **base de datos (CSV)**, revisa reglas de **presupuesto y gasto inusual**, envía **alertas y reportes en Excel por correo**, y además **lee los correos de notificación del banco** para registrar compras automáticamente.
 
+> 🧭 **¿Primera vez? Empieza por [PASO_A_PASO.md](PASO_A_PASO.md)**, la guía desde cero para instalar y encender el bot usando VS Code.
+
 > **Problema real que resuelve:** la mayoría de las personas no sabe en qué se le va el dinero. FinBot registra cada gasto en segundos desde el celular, avisa antes de pasarse del presupuesto, detecta gastos sospechosos y manda un reporte mensual al correo, sin hojas de cálculo manuales.
 
 ---
@@ -110,7 +112,7 @@ Gmail no deja que un programa use tu contraseña normal. Hay que crear una **con
    EMAIL_DESTINO=tucorreo@gmail.com          ← donde quieres recibir las alertas
    MONEDA_BASE=USD                           ← moneda en la que se GUARDA todo
    MONEDA_ENTRADA=VES                        ← moneda que se asume si no escribes ninguna
-   MONTO_GASTO_INUSUAL=500                   ← en MONEDA_BASE (dólares)
+   MONTO_GASTO_INUSUAL=100                   ← en MONEDA_BASE (dólares)
    ```
    Con esta configuración, cuando escribes `/gasto 500 almuerzo` el bot entiende **500 bolívares**, consulta la tasa del día y lo **guarda en dólares**. Si pagaste en dólares, lo dices: `/gasto 20 dólares netflix`.
 3. Abre **`presupuestos.json`** y ajusta los límites mensuales **en tu `MONEDA_BASE`** (dólares):
