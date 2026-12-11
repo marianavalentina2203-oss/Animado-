@@ -1,0 +1,13 @@
+# Archivo con tus contraseñas: NUNCA se sube a GitHub
+.env
+
+# Datos generados por el bot
+datos/*
+!datos/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/

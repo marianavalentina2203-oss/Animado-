@@ -1,0 +1,10 @@
+{
+  "comida": 300,
+  "transporte": 100,
+  "entretenimiento": 80,
+  "servicios": 200,
+  "salud": 100,
+  "educacion": 150,
+  "compras": 150,
+  "otros": 100
+}
