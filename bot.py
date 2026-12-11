@@ -37,10 +37,12 @@ log = logging.getLogger("finbot")
 AYUDA = f"""🤖 <b>FinBot — tu asistente financiero</b>
 
 <b>Registrar movimientos</b>
-/gasto 25000 almuerzo
-/gasto 20 USD netflix   <i>(convierte a {config.MONEDA_BASE})</i>
-/ingreso 1500000 salario
-También puedes escribir solo: <code>12000 uber</code>
+/gasto 500 almuerzo   <i>(sin moneda = {config.MONEDA_ENTRADA})</i>
+/gasto 20 dólares netflix
+/gasto 300 bs farmacia
+/ingreso 1500 USD salario
+También puedes escribir solo: <code>800 uber</code>
+<i>Todo se guarda convertido a {config.MONEDA_BASE}.</i>
 
 <b>Consultar</b>
 /resumen — balance y presupuesto del mes
@@ -81,7 +83,7 @@ async def procesar_transaccion(update: Update, texto: str, tipo: str, origen: st
 
     # [2] Procesar texto -> estructura de datos
     try:
-        tx = interpretar_mensaje(texto, tipo, config.MONEDA_BASE)
+        tx = interpretar_mensaje(texto, tipo, config.MONEDA_ENTRADA)
     except ValueError as e:
         log.info(f"[2-PROCESADOR] Mensaje inválido: {e}")
         await responder(update, f"❌ {html.escape(str(e))}")
@@ -128,7 +130,8 @@ async def registrar_y_evaluar(update: Update, tx: dict, origen: str):
     msg = [f"✅ <b>{tx['tipo'].capitalize()} registrado</b> (#{tx['id']})",
            f"{emoji} {monto:,.2f} {base}"]
     if tasa != 1.0:
-        msg.append(f"💱 {tx['monto_original']:,.2f} {tx['moneda_original']} × {tasa:,.4f}")
+        msg.append(f"💱 {tx['monto_original']:,.2f} {tx['moneda_original']} "
+                   f"(tasa: 1 {base} = {1 / tasa:,.2f} {tx['moneda_original']})")
     msg.append(f"🏷 Categoría: {tx['categoria']}")
     msg.append(f"📝 {html.escape(str(tx['descripcion']))}")
     if tx["tipo"] == "gasto" and presupuesto:
@@ -246,7 +249,7 @@ async def cmd_correos(update: Update, context: ContextTypes.DEFAULT_TYPE):
         tx = {
             "tipo": "gasto",
             "monto_original": compra["monto"],
-            "moneda_original": compra["moneda"] or config.MONEDA_BASE,
+            "moneda_original": compra["moneda"] or config.MONEDA_ENTRADA,
             "descripcion": f"{compra['comercio']} (correo banco)",
             "categoria": detectar_categoria(compra["comercio"]),
         }

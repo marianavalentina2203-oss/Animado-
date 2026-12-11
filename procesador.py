@@ -19,16 +19,26 @@ MONEDAS_CONOCIDAS = {
     "UYU", "PYG", "GTQ", "CRC", "DOP", "HNL", "NIO", "PAB", "CAD", "JPY", "CNY", "CHF",
 }
 
+# Formas comunes de escribir una moneda -> su código (se comparan sin tildes y en minúscula)
+ALIAS_MONEDAS = {
+    "bs": "VES", "bs.": "VES", "bss": "VES", "bs.s": "VES", "bs.s.": "VES",
+    "bolivar": "VES", "bolivares": "VES",
+    "dolar": "USD", "dolares": "USD", "us$": "USD",
+    "euro": "EUR", "euros": "EUR",
+}
+
 # Palabras clave para clasificar cada gasto (sin tildes y en minúscula)
 CATEGORIAS = {
     "comida": {
         "almuerzo", "desayuno", "cena", "comida", "restaurante", "rappi", "mercado",
         "supermercado", "cafe", "pizza", "hamburguesa", "domicilio", "panaderia",
         "starbucks", "mcdonalds", "ubereats", "snack", "onces", "pollo", "sushi", "helado",
+        "arepa", "empanada", "cachapa", "panaderia", "pedidosya", "yummy", "charcuteria",
     },
     "transporte": {
         "uber", "taxi", "didi", "bus", "metro", "gasolina", "parqueadero", "peaje",
         "cabify", "pasaje", "transporte", "indriver", "vuelo", "estacionamiento",
+        "ridery", "yummyrides", "mototaxi", "camionetica", "gasoil",
     },
     "entretenimiento": {
         "netflix", "spotify", "cine", "disney", "hbo", "juego", "videojuego", "concierto",
@@ -36,11 +46,13 @@ CATEGORIAS = {
     },
     "servicios": {
         "luz", "agua", "gas", "internet", "celular", "telefono", "arriendo", "alquiler",
-        "renta", "energia", "plan", "factura", "recarga",
+        "renta", "energia", "plan", "factura", "recarga", "cantv", "movistar",
+        "digitel", "movilnet", "condominio", "corpoelec", "hidrocapital", "netuno", "inter",
     },
     "salud": {
         "farmacia", "medico", "medicina", "medicamento", "drogueria", "doctor",
         "gimnasio", "gym", "odontologo", "eps", "seguro", "consulta", "examen",
+        "farmatodo", "locatel", "farmacias",
     },
     "educacion": {
         "libro", "curso", "universidad", "matricula", "colegio", "udemy", "platzi",
@@ -109,22 +121,41 @@ def detectar_categoria(descripcion: str) -> str:
     return "otros"
 
 
-def interpretar_mensaje(texto: str, tipo: str, moneda_base: str) -> dict:
+def detectar_moneda(token: str):
+    """'VES', 'bs', 'Bs.', 'bolívares', 'dólares', 'usd'... -> código de moneda (o None)."""
+    t = normalizar(token).strip(",;:")
+    if t.upper() in MONEDAS_CONOCIDAS:
+        return t.upper()
+    return ALIAS_MONEDAS.get(t) or ALIAS_MONEDAS.get(t.rstrip("."))
+
+
+def interpretar_mensaje(texto: str, tipo: str, moneda_por_defecto: str) -> dict:
     """
     Recibe el texto que escribió el usuario y devuelve la transacción estructurada.
     tipo: "gasto" o "ingreso".
+    moneda_por_defecto: la moneda que se asume si el mensaje no dice ninguna
+                        (MONEDA_ENTRADA del .env, por ejemplo VES).
     """
     monto, moneda, resto = None, None, []
 
     for token in texto.split():
         if monto is None:
+            # Monto pegado a la moneda: "500bs", "20usd"
+            pegado = re.fullmatch(r"(\$?\d[\d.,]*k?)([A-Za-z$.]+)", token)
+            if pegado and detectar_moneda(pegado.group(2)):
+                try:
+                    monto = parsear_monto(pegado.group(1))
+                    moneda = moneda or detectar_moneda(pegado.group(2))
+                    continue
+                except ValueError:
+                    pass
             try:
                 monto = parsear_monto(token)
                 continue
             except ValueError:
                 pass
-        if moneda is None and token.upper() in MONEDAS_CONOCIDAS:
-            moneda = token.upper()
+        if moneda is None and detectar_moneda(token):
+            moneda = detectar_moneda(token)
             continue
         resto.append(token)
 
@@ -143,7 +174,7 @@ def interpretar_mensaje(texto: str, tipo: str, moneda_base: str) -> dict:
     return {
         "tipo": tipo,
         "monto_original": monto,
-        "moneda_original": moneda or moneda_base,
+        "moneda_original": moneda or moneda_por_defecto,
         "descripcion": descripcion,
         "categoria": categoria,
     }

@@ -45,6 +45,23 @@ def test_interpretar_mensaje_texto_libre():
     assert tx["categoria"] == "transporte"
 
 
+@pytest.mark.parametrize("texto,monto,moneda,descripcion", [
+    ("500 almuerzo", 500, "VES", "almuerzo"),              # sin moneda -> moneda de entrada
+    ("$500 almuerzo", 500, "VES", "almuerzo"),
+    ("300 bs farmacia", 300, "VES", "farmacia"),
+    ("300 Bs. farmacia", 300, "VES", "farmacia"),
+    ("1.500,50 bolívares mercado", 1500.5, "VES", "mercado"),
+    ("500bs de almuerzo", 500, "VES", "almuerzo"),
+    ("20 dólares netflix", 20, "USD", "netflix"),
+    ("20 dolares netflix", 20, "USD", "netflix"),
+    ("20usd netflix", 20, "USD", "netflix"),
+    ("gasté 12k en uber", 12000, "VES", "uber"),
+])
+def test_monedas_venezuela(texto, monto, moneda, descripcion):
+    tx = interpretar_mensaje(texto, "gasto", "VES")
+    assert (tx["monto_original"], tx["moneda_original"], tx["descripcion"]) == (monto, moneda, descripcion)
+
+
 def test_interpretar_mensaje_sin_monto():
     with pytest.raises(ValueError):
         interpretar_mensaje("almuerzo", "gasto", "COP")
@@ -76,6 +93,11 @@ def test_extraer_compra_banco():
     c = extraer_compra("Compra en tu tarjeta por USD 19,99 en Netflix.com")
     assert c["monto"] == 19.99 and c["moneda"] == "USD"
     assert extraer_compra("Hola, ¿cómo estás?") is None
+    c = extraer_compra("Mercantil: Compra por Bs. 1.250,00 en FARMATODO CHACAO el 11/12")
+    assert c == {"monto": 1250.0, "moneda": "VES", "comercio": "FARMATODO CHACAO"}
+    c = extraer_compra("Compra aprobada . Banco Demo le informa: Compra aprobada por "
+                       "45000 VES en RAPPI el 11/12/2026. Tarjeta *1234.")
+    assert c == {"monto": 45000.0, "moneda": "VES", "comercio": "RAPPI"}
 
 
 def test_almacenamiento(tmp_path, monkeypatch):

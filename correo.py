@@ -94,7 +94,7 @@ def extraer_compra(texto: str):
         -> {"monto": 45000.0, "moneda": None, "comercio": "RAPPI COLOMBIA"}
     """
     m = re.search(
-        r"(?:\$|\b(?:" + "|".join(MONEDAS_CONOCIDAS) + r")\b)\s?(\d[\d.,]*\d|\d)",
+        r"(?:\$|\bBs\.?S?\.?|\b(?:" + "|".join(MONEDAS_CONOCIDAS) + r")\b)\s?(\d[\d.,]*\d|\d)",
         texto, flags=re.IGNORECASE,
     )
     if not m:
@@ -110,6 +110,9 @@ def extraer_compra(texto: str):
     cod = re.search(r"\b(" + "|".join(MONEDAS_CONOCIDAS) + r")\b", texto)
     if cod:
         moneda = cod.group(1)
+    elif re.search(r"\bBs\b\.?|bol[ií]var", texto, flags=re.IGNORECASE):
+        moneda = "VES"
+    # Si no dice la moneda, el bot usará MONEDA_ENTRADA del .env
 
     # El comercio suele venir después de "en" y después del monto
     resto = texto[m.end():]
@@ -181,7 +184,8 @@ if __name__ == "__main__":
         enviar_correo(
             f"{config.FILTRO_ASUNTO_BANCO} aprobada con tu tarjeta",
             f"<p>Banco Demo le informa: {config.FILTRO_ASUNTO_BANCO} aprobada por "
-            f"${monto} en {comercio} el {date.today():%d/%m/%Y}. Tarjeta *1234.</p>",
+            f"{monto} {config.MONEDA_ENTRADA} en {comercio} el {date.today():%d/%m/%Y}. "
+            f"Tarjeta *1234.</p>",
             destinatario=config.EMAIL_USUARIO,
         )
         print(f"Notificación bancaria simulada enviada a {config.EMAIL_USUARIO}")

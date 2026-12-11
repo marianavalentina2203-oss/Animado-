@@ -8,11 +8,11 @@
 - [ ] Telegram abierto en el celular **y** en el computador (Telegram Desktop o web.telegram.org) para proyectarlo.
 - [ ] Gmail abierto en el navegador.
 - [ ] Ensaya **al menos 2 veces** la demo completa el día anterior.
-- [ ] Ten listo un correo de banco simulado (o el comando `python correo.py banco 45000 RAPPI`).
+- [ ] Ten listo un correo de banco simulado (o el comando `python correo.py banco 1250 FARMATODO`).
 - [ ] **Plan B:** capturas de pantalla o un video corto de la demo por si falla el internet.
 
 > 💡 Ajusta `presupuestos.json` para que la demo dispare las alertas con pocos gastos.
-> Por ejemplo (en COP): `"entretenimiento": 80000` y `MONTO_GASTO_INUSUAL=500000`.
+> Por ejemplo (en dólares): `"entretenimiento": 20` y `MONTO_GASTO_INUSUAL=100`.
 
 ---
 
@@ -41,11 +41,11 @@ Enciende el bot: `python bot.py`. **Deja la terminal visible**, porque cada paso
 | # | Escribe en Telegram | Qué señalar |
 |---|---------------------|-------------|
 | 1 | `/start` | Menú del bot. |
-| 2 | `/gasto 25.000 almuerzo` | En la terminal se ve el **JSON generado** y la categoría `comida`. |
-| 3 | `/gasto 20 USD netflix` | Módulo 3: **API de divisas** convierte USD a tu moneda. Se dispara la **alerta de presupuesto** y llega un **correo** (muéstralo en Gmail). |
-| 4 | `gasté 12k en uber` | Texto libre: entiende "12k" y la categoría transporte. |
-| 5 | `/ingreso 2.000.000 salario` | Ingreso. |
-| 6 | `/gasto 600000 televisor` | Regla de **gasto inusual**: alerta crítica + correo. |
+| 2 | `/gasto 500 almuerzo` | En la terminal se ve el **JSON generado** (500 VES, `comida`) y el módulo 3: **la API de divisas lo convierte a dólares**. |
+| 3 | `/gasto 20 dólares netflix` | Ya está en dólares, no convierte. Se dispara la **alerta de presupuesto** y llega un **correo** (muéstralo en Gmail). |
+| 4 | `gasté 800 bs en ridery` | Texto libre: entiende "bs" y la categoría transporte. |
+| 5 | `/ingreso 1500 USD salario` | Ingreso. |
+| 6 | `/gasto 150 dólares televisor` | Regla de **gasto inusual**: alerta crítica + correo. |
 | 7 | (correo del banco) + `/correos` | **Lectura de correo por IMAP:** el bot lee la notificación del banco y registra la compra sola. |
 | 8 | `/resumen` | Barras de presupuesto 🟢🟡🔴. |
 | 9 | `/reporte` | Llega el **correo con el Excel adjunto**: ábrelo y muestra las dos hojas. |
@@ -65,6 +65,7 @@ Error controlado (opcional): `/gasto hola`. El bot responde que no encontró el 
 - **¿Dónde están las credenciales?** "En el archivo `.env`, que no se sube a GitHub (`.gitignore`). Gmail usa una contraseña de aplicación, no la contraseña real."
 - **¿Qué pasa si la API de divisas falla?** "El error se captura y el bot avisa al usuario sin caerse. No se guarda un dato incorrecto."
 - **¿Cómo evitas registrar dos veces el mismo correo del banco?** "Guardo el `Message-ID` de cada correo procesado en `datos/correos_procesados.txt`."
+- **¿Por qué guardas en dólares?** "Porque el bolívar cambia de valor muy rápido. Registro en la moneda en que pagué, pero guardo en dólares para que los presupuestos y reportes sean comparables de un mes a otro. También guardo el monto original y la tasa usada."
 - **¿Cómo se clasifica la categoría?** "Con un diccionario de palabras clave por categoría. Se normaliza el texto (minúsculas, sin tildes) y se busca coincidencia."
 - **¿Es seguro?** "Se puede restringir a chat_ids autorizados con `USUARIOS_PERMITIDOS`."
 - **¿Qué es polling?** "El bot le pregunta a Telegram cada poco tiempo si hay mensajes nuevos. Así no necesito un servidor público."

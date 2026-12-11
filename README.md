@@ -108,12 +108,14 @@ Gmail no deja que un programa use tu contraseña normal. Hay que crear una **con
    EMAIL_USUARIO=tucorreo@gmail.com
    EMAIL_PASSWORD=abcd efgh ijkl mnop        ← la contraseña del paso 5
    EMAIL_DESTINO=tucorreo@gmail.com          ← donde quieres recibir las alertas
-   MONEDA_BASE=COP                           ← tu moneda: COP, MXN, PEN, USD, ARS...
-   MONTO_GASTO_INUSUAL=500000                ← en tu moneda
+   MONEDA_BASE=USD                           ← moneda en la que se GUARDA todo
+   MONEDA_ENTRADA=VES                        ← moneda que se asume si no escribes ninguna
+   MONTO_GASTO_INUSUAL=500                   ← en MONEDA_BASE (dólares)
    ```
-3. Abre **`presupuestos.json`** y ajusta los límites mensuales **en tu moneda**. Por ejemplo, para pesos colombianos:
+   Con esta configuración, cuando escribes `/gasto 500 almuerzo` el bot entiende **500 bolívares**, consulta la tasa del día y lo **guarda en dólares**. Si pagaste en dólares, lo dices: `/gasto 20 dólares netflix`.
+3. Abre **`presupuestos.json`** y ajusta los límites mensuales **en tu `MONEDA_BASE`** (dólares):
    ```json
-   { "comida": 600000, "transporte": 200000, "entretenimiento": 100000, ... }
+   { "comida": 300, "transporte": 100, "entretenimiento": 80, ... }
    ```
 4. Guarda (Ctrl + S).
 
@@ -176,17 +178,22 @@ Debe aparecer `✅ FinBot está encendido`. Ahora abre Telegram, busca tu bot po
 
 | Comando | Ejemplo | Qué pasa |
 |---------|---------|----------|
-| `/gasto` | `/gasto 25000 almuerzo` | Registra un gasto y detecta la categoría (comida). |
-| `/gasto` con moneda | `/gasto 20 USD netflix` | Consulta la API y convierte a tu moneda base. |
-| texto libre | `gasté 12k en uber` | Se interpreta como gasto (transporte, 12.000). |
-| `/ingreso` | `/ingreso 2.000.000 salario` | Registra un ingreso. |
+| `/gasto` | `/gasto 500 almuerzo` | Sin moneda → bolívares (`MONEDA_ENTRADA`). Convierte a dólares y detecta la categoría (comida). |
+| `/gasto` en bolívares | `/gasto 300 bs farmacia` | También vale `Bs.`, `bolívares`, `VES` o `300bs`. |
+| `/gasto` en dólares | `/gasto 20 dólares netflix` | También vale `USD` o `20usd`. No convierte nada. |
+| texto libre | `gasté 800 en ridery` | Se interpreta como gasto (transporte, 800 Bs). |
+| `/ingreso` | `/ingreso 1500 USD salario` | Registra un ingreso. |
 | `/resumen` | | Balance del mes y barras de presupuesto. |
 | `/presupuesto` | | Muestra tus límites. |
 | `/reporte` | | Genera un Excel, **lo envía a tu correo** y también al chat. |
 | `/correos` | | **Lee tu Gmail**, busca notificaciones de compra del banco y las registra. |
 | `/borrar` | | Elimina el último movimiento (útil si te equivocas). |
 
-**Formatos de monto aceptados:** `25000`, `25.000`, `25k`, `15.50`, `15,50`, `1.234,56`, `$45.000`.
+**Formatos de monto aceptados:** `500`, `1.500`, `1.500,50`, `15.50`, `15,50`, `25k`, `$500`.
+
+> ⚠️ El símbolo `$` **no** indica dólares: `$500 almuerzo` se toma como 500 bolívares (la moneda de entrada). Para dólares escribe `dólares`, `USD` o `usd`.
+>
+> 💱 La tasa viene de open.er-api.com. Antes de presentar, compara la tasa que muestra el bot con la del día (BCV) para saber cuál está usando.
 
 ### Probar la lectura de correos del banco (`/correos`)
 
@@ -194,10 +201,10 @@ El bot busca correos de los **últimos 3 días** cuyo **asunto** contenga la pal
 
 - **Opción A (más realista):** desde otro correo o desde tu celular, envía a tu Gmail un mensaje con
   - Asunto: `Compra aprobada`
-  - Cuerpo: `Banco Demo le informa: Compra aprobada por $45.000 en RAPPI el 11/12/2026. Tarjeta *1234.`
+  - Cuerpo: `Banco Demo le informa: Compra aprobada por Bs. 1.250,00 en FARMATODO el 11/12/2026. Tarjeta *1234.`
 - **Opción B (automática):** en una segunda terminal ejecuta
   ```bash
-  python correo.py banco 45000 RAPPI
+  python correo.py banco 1250 FARMATODO
   ```
 
 Luego escribe `/correos` en Telegram. Cada correo se procesa una sola vez: si lo vuelves a pedir, dice que no hay nuevos.

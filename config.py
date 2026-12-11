@@ -36,6 +36,8 @@ FILTRO_ASUNTO_BANCO = os.getenv("FILTRO_ASUNTO_BANCO", "Compra").strip()
 
 # --- Finanzas ---
 MONEDA_BASE = os.getenv("MONEDA_BASE", "USD").strip().upper()
+# Moneda que se asume cuando escribes un monto sin decir la moneda (ej: "500 almuerzo")
+MONEDA_ENTRADA = (os.getenv("MONEDA_ENTRADA", "").strip() or MONEDA_BASE).upper()
 MONTO_GASTO_INUSUAL = float(os.getenv("MONTO_GASTO_INUSUAL", "500"))
 
 # --- Archivos de datos ---
