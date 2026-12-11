@@ -4,13 +4,13 @@
 **Formato:** cada persona explica su parte y la muestra funcionando en vivo.
 **Las láminas** dicen arriba quién presenta y abajo, en la franja amarilla **EN VIVO**, qué hay que escribir.
 
-| Persona | Tema | Láminas | En vivo | Tiempo |
+| Quién | Tema | Láminas | En vivo | Tiempo |
 |---|---|---|---|---|
-| **1** | Problema, requisitos y flujo | 1 a 4 | `python bot.py` · `/start` | 2,5 min |
-| **2** | Telegram y procesador | 5 y 6 | `/gasto 500 almuerzo` · `800 bs ridery` · `/gasto hola` | 2,5 min |
-| **3** | API de divisas y datos | 7 y 8 | `/gasto 300 bs farmacia` · abrir el CSV | 2 min |
-| **4** | Reglas y alertas por correo | 9 y 10 | `/gasto 18 dólares cine` · `/gasto 150 dólares televisor` · Gmail | 2,5 min |
-| **5** | Banco, reportes y cierre | 11 a 14 | correo del banco · `/correos` · `/resumen` · `/reporte` | 2,5 min |
+| **1 · Andrea Rinaldi** | Problema, requisitos y flujo | 1 a 4 | `python bot.py` · `/start` | 2,5 min |
+| **2 · Sofía Márquez** | Telegram y procesador | 5 y 6 | `/gasto 500 almuerzo` · `800 bs ridery` · `/gasto hola` | 2,5 min |
+| **3 · Mariana Parada** | API de divisas y datos | 7 y 8 | `/gasto 300 bs farmacia` · abrir el CSV | 2 min |
+| **4 · Oriana de Lima** | Reglas y alertas por correo | 9 y 10 | `/gasto 18 dólares cine` · `/gasto 150 dólares televisor` · Gmail | 2,5 min |
+| **5 · Ana Sofía Misle** | Banco, reportes y cierre | 11 a 14 | correo del banco · `/correos` · `/resumen` · `/reporte` | 2,5 min |
 
 **Una sola persona maneja el computador** (el "operador") y escribe lo que cada expositor va pidiendo.
 
@@ -24,9 +24,9 @@
 
 ---
 
-## 🟦 Persona 1: problema, requisitos y flujo (láminas 1 a 4)
+## 🟦 Andrea Rinaldi: problema, requisitos y flujo (láminas 1 a 4)
 
-> **[Lámina 1]** "Buenos días. Somos [nombres] y les presentamos **FinBot**, un asistente financiero automatizado en Telegram.
+> **[Lámina 1]** "Buenos días. Somos Andrea Rinaldi, Sofía Márquez, Mariana Parada, Oriana de Lima y Ana Sofía Misle y les presentamos **FinBot**, un asistente financiero automatizado en Telegram.
 >
 > **[Lámina 2]** En Venezuela pagamos en bolívares y en dólares, y el bolívar cambia de valor constantemente. Llevar el control es tedioso, y por eso casi nadie lo hace. Nuestro objetivo: **registrar un gasto en 3 segundos y que el sistema haga todo lo demás**.
 >
@@ -38,7 +38,7 @@
 
 ---
 
-## 🟩 Persona 2: Telegram y procesador (láminas 5 y 6)
+## 🟩 Sofía Márquez: Telegram y procesador (láminas 5 y 6)
 
 > **[Lámina 5]** "El bot se crea con **BotFather**, que nos da un **token** secreto. Usamos la librería **python-telegram-bot**, que le pregunta a Telegram si hay mensajes nuevos (eso se llama *polling*). El archivo `bot.py` es el **orquestador**: pasa cada mensaje por los módulos en orden."
 
@@ -52,7 +52,7 @@
 
 ---
 
-## 🟨 Persona 3: API de divisas y datos (láminas 7 y 8)
+## 🟨 Mariana Parada: API de divisas y datos (láminas 7 y 8)
 
 > **[Lámina 7]** "Para convertir, el bot hace una **petición HTTP** a la API pública **open.er-api.com**, que responde un **JSON** con las tasas del día. Por ejemplo: 500 Bs ÷ 938,97 = 0,53 USD. Guardamos la tasa en caché una hora y, si la API falla, el bot avisa sin guardar datos malos. Guardamos todo en dólares porque así los meses se pueden comparar."
 
@@ -64,7 +64,7 @@
 
 ---
 
-## 🟧 Persona 4: reglas y alertas por correo (láminas 9 y 10)
+## 🟧 Oriana de Lima: reglas y alertas por correo (láminas 9 y 10)
 
 > **[Lámina 9]** "Después de guardar, el sistema evalúa **tres condiciones**: un gasto de **100 USD o más** es inusual; si una categoría llega al **100 %** del presupuesto, es alerta crítica (las dos van por Telegram y correo); y si llega al **80 %**, es una advertencia solo por Telegram."
 
@@ -80,7 +80,7 @@
 
 ---
 
-## 🟥 Persona 5: banco, reportes y cierre (láminas 11 a 14)
+## 🟥 Ana Sofía Misle: banco, reportes y cierre (láminas 11 a 14)
 
 > **[Lámina 11]** "FinBot también **lee** el correo. Cuando llega una notificación del banco, entra a Gmail por **IMAP**, busca el asunto 'Compra', saca el monto y el comercio con **expresiones regulares** y lo registra por el mismo flujo. Guarda el identificador de cada correo para no registrarlo dos veces."
 
@@ -100,13 +100,13 @@
 
 | Pregunta | Responde | Respuesta corta |
 |---|---|---|
-| ¿Por qué Python y no n8n? | P1 | Control total de la lógica y de los datos con pandas; cada archivo equivale a un nodo. |
-| ¿Cómo detecta la categoría? | P2 | Con palabras clave, después de pasar el texto a minúsculas y quitar tildes. |
-| ¿De dónde sale la tasa? | P3 | De la API open.er-api.com, actualizada a diario. A futuro, la del BCV. |
-| ¿Y si la API falla? | P3 | El error se captura: el bot avisa y no guarda nada incorrecto. |
-| ¿Es seguro? | P4 | Las claves están en `.env`, fuera de GitHub, y se usa una contraseña de aplicación. |
-| ¿SMTP o IMAP? | P4 / P5 | SMTP es para **enviar** y IMAP para **leer**. Usamos los dos. |
-| ¿Y si se apaga el computador? | P1 | El bot deja de responder, pero no se pierden datos. En producción iría en la nube. |
+| ¿Por qué Python y no n8n? | Andrea | Control total de la lógica y de los datos con pandas; cada archivo equivale a un nodo. |
+| ¿Cómo detecta la categoría? | Sofía | Con palabras clave, después de pasar el texto a minúsculas y quitar tildes. |
+| ¿De dónde sale la tasa? | Mariana | De la API open.er-api.com, actualizada a diario. A futuro, la del BCV. |
+| ¿Y si la API falla? | Mariana | El error se captura: el bot avisa y no guarda nada incorrecto. |
+| ¿Es seguro? | Oriana | Las claves están en `.env`, fuera de GitHub, y se usa una contraseña de aplicación. |
+| ¿SMTP o IMAP? | Oriana / Ana Sofía | SMTP es para **enviar** y IMAP para **leer**. Usamos los dos. |
+| ¿Y si se apaga el computador? | Andrea | El bot deja de responder, pero no se pierden datos. En producción iría en la nube. |
 
 ## 🆘 Si algo falla
 
